@@ -1,0 +1,13 @@
+{
+  "title": "Synthetic release review (missing evidence)",
+  "evidence": {
+    "build": {
+      "status": "complete",
+      "reference": "synthetic-build:9e1cf4d"
+    },
+    "tests": {
+      "status": "pending",
+      "reference": ""
+    }
+  }
+}

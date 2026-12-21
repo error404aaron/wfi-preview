@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131c29">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WFI Preview">
+  <meta name="description" content="Mobile-first synthetic preview of Workflow Intelligence v0.1 for evidence review and offline receipt export.">
+  <title>Workflow Intelligence · Preview</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <script defer src="./adapter.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#editor">Skip to workflow editor</a>
+  <header class="mast">
+    <div class="shell brand">
+      <span class="monogram" aria-hidden="true">W</span>
+      <div class="brand-title">
+        Workflow Intelligence<span class="version"> v0.1 · Preview</span>
+        <small>Synthetic browser adapter (non-authoritative)</small>
+      </div>
+      <div class="mast-controls">
+        <span id="connection" class="pill">Checking shell</span>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color appearance">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="synthetic-banner" role="note">
+    <div class="shell">
+      <span><strong>Synthetic Preview:</strong> Runs locally in browser IndexedDB. Does not connect to UAG SQLite or execute external actions.</span>
+      <span class="mono">Baseline 9e1cf4d</span>
+    </div>
+  </div>
+
+  <div id="update-banner" class="update-banner" hidden>
+    <div class="shell">
+      <span>A newer offline app shell version is ready.</span>
+      <button id="apply-update" type="button" class="quiet">Update now</button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Workflow sections">
+    <div class="shell mobile-nav-inner">
+      <a class="nav-tab" href="#editor" data-tab="editor" aria-current="true">1. Draft</a>
+      <a class="nav-tab" href="#preview" data-tab="preview">2. Preview</a>
+      <a class="nav-tab" href="#history" data-tab="history">3. History <span id="history-count">(0)</span></a>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <div class="intro">
+      <p class="eyebrow">WORKFLOW INTELLIGENCE · MOBILE QUALIFICATION PREVIEW</p>
+      <h1>Review an evidence packet</h1>
+      <p>Import a qualification packet, verify evidence completeness, preview the branch, and record a synthetic review with an exportable receipt.</p>
+    </div>
+
+    <div class="layout">
+      <div class="main-column">
+        <section class="panel" id="editor" aria-labelledby="editor-title">
+          <h2 id="editor-title"><span class="step" aria-hidden="true">1</span> Build the draft</h2>
+          <div class="actions">
+            <label for="packet-file" class="button quiet">Import JSON</label>
+            <input id="packet-file" type="file" accept=".json,application/json">
+            <button id="load-sample" class="quiet" type="button">Load complete sample</button>
+            <button id="load-incomplete" class="quiet" type="button">Load incomplete sample</button>
+          </div>
+          <label for="packet">Qualification packet (JSON)</label>
+          <textarea id="packet" rows="9" spellcheck="false" autocapitalize="off" placeholder='{"title":"Synthetic release review","evidence":{"build":"synthetic-build-001","tests":"17 checks passed"}}'></textarea>
+          <label for="required">Required evidence keys</label>
+          <input id="required" type="text" placeholder="build, tests" autocapitalize="off" spellcheck="false">
+          <small>Comma-separated. Evidence is a nonempty string or an object with <code>status: "complete"</code> and nonempty <code>reference</code>.</small>
+          <div class="actions">
+            <button id="save-draft" type="button">Save &amp; preview</button>
+            <button id="new-draft" type="button" class="quiet">New draft</button>
+          </div>
+          <p class="privacy">Drafts persist locally in this browser for offline editing and restart recovery. Do not paste real credentials or sensitive data.</p>
+        </section>
+
+        <section class="panel" id="preview" aria-labelledby="preview-title">
+          <h2 id="preview-title"><span class="step" aria-hidden="true">2</span> Preview &amp; approve</h2>
+          <p id="plan-title">Save a draft or open one from history.</p>
+          <dl id="plan-details" hidden>
+            <dt>Branch</dt><dd><span id="plan-branch" class="badge"></span></dd>
+            <dt>State</dt><dd><span id="plan-state" class="badge"></span></dd>
+            <dt>Authority</dt><dd id="plan-authority">Synthetic browser preview (IndexedDB)</dd>
+            <dt>Plan expiration</dt><dd id="plan-expiration"></dd>
+            <dt>Plan digest</dt><dd id="plan-digest" class="mono"></dd>
+          </dl>
+          <ul id="plan-missing" hidden></ul>
+          <p id="plan-impact" class="note">Previewing does not record a synthetic review.</p>
+
+          <label class="check-row" for="confirm-synthetic">
+            <input type="checkbox" id="confirm-synthetic">
+            <span>I confirm this explicit approval is for a <strong>synthetic</strong> preview review only (no authoritative UAG action or credential).</span>
+          </label>
+
+          <div class="actions">
+            <button id="approve" type="button" disabled>Approve this plan</button>
+            <button id="execute" type="button" class="quiet" disabled>Record synthetic entry</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+
+      <aside class="panel history" id="history" aria-labelledby="history-title">
+        <h2 id="history-title"><span class="step" aria-hidden="true">3</span> History &amp; receipts</h2>
+        <p class="aside-copy">Stored locally in IndexedDB. Re-running a committed review returns the original receipt without creating a duplicate entry.</p>
+        <div class="actions">
+          <button id="refresh-history" type="button" class="quiet">Refresh history</button>
+          <button id="refresh-status" type="button" class="quiet" disabled>Check status</button>
+        </div>
+        <p id="history-note" class="note">No synthetic history loaded.</p>
+        <ol id="history-list"></ol>
+        <div class="actions">
+          <button id="export-receipt" type="button" disabled>Export synthetic receipt</button>
+          <button id="copy-receipt" type="button" class="quiet" disabled>Copy receipt JSON</button>
+        </div>
+        <pre id="receipt-preview" class="receipt-preview mono" hidden></pre>
+        <div class="actions">
+          <button id="clear-synthetic" type="button" class="danger-quiet">Clear synthetic store</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell">
+    <small>WFI v0.1 GitHub Pages Preview · Synthetic IndexedDB adapter · Zero external requests</small>
+  </footer>
+</body>
+</html>
