@@ -1,0 +1,10 @@
+{
+  "title": "Synthetic release review (complete)",
+  "evidence": {
+    "build": {
+      "status": "complete",
+      "reference": "synthetic-build:9e1cf4d"
+    },
+    "tests": "Synthetic fixture: 17 checks passed"
+  }
+}
